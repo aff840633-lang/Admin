@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin Panel</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root { --primary: #7c6cf0; --p2:#f45b8d; --bg: #0b0e23; --bg2:#160b2e; --card: #161b34; --text: #fff; }
+        body { font-family: 'Hind Siliguri','Poppins',sans-serif; background: linear-gradient(160deg,var(--bg),var(--bg2)); color: var(--text); margin: 0; padding: 15px; min-height:100vh; }
+        .container { max-width: 600px; margin: 0 auto; }
+        h2 { text-align: center; background:linear-gradient(135deg,var(--primary),var(--p2)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; margin-bottom: 20px; }
+        .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .dash-btn { background: var(--card); border: 1px solid #262c50; padding: 20px; border-radius: 15px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .dash-btn i { font-size: 28px; background:linear-gradient(135deg,var(--primary),var(--p2)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+        .section { display: none; }
+        .hidden { display: none; }
+        .section.active { display: block; }
+        .header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px solid #262c50; padding-bottom: 10px; }
+        .back-btn { background: none; border: none; color: white; font-size: 18px; cursor: pointer; }
+        input, select, textarea { width: 100%; padding: 14px; margin-bottom: 10px; background: #10142a; border: 1px solid #2a3060; color: white; border-radius: 8px; box-sizing: border-box; font-family:inherit; }
+        .action-btn { width: 100%; padding: 14px; background: linear-gradient(135deg,var(--primary),var(--p2)); color: white; border: none; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; }
+        .list-item { background: var(--card); padding: 12px; margin-top: 10px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
+        .list-item span { overflow-wrap: anywhere; word-break: break-word; min-width: 0; }
+        .list-item .del-btn { flex-shrink: 0; }
+        .del-btn { background: #ef4444; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+        .help-text { font-size: 12px; color: #9ca3af; margin-bottom: 5px; display: block; }
+        .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 15px; }
+        .theme-swatch { position: relative; height: 55px; border-radius: 10px; cursor: pointer; border: 3px solid transparent; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; transition: 0.2s; }
+        .theme-swatch span { font-size: 10px; font-weight: 600; color: #fff; background: rgba(0,0,0,0.45); padding: 2px 8px; border-radius: 6px; }
+        .theme-swatch.selected { border-color: #fff; box-shadow: 0 0 0 2px var(--primary); }
+        .theme-swatch .check { position: absolute; top: 5px; right: 6px; color: #fff; font-size: 14px; display: none; text-shadow: 0 0 3px rgba(0,0,0,0.8); }
+        .theme-swatch.selected .check { display: block; }
+        .toggle-row { display:flex; gap:10px; margin-bottom:10px; }
+        .toggle-opt { flex:1; padding:12px; text-align:center; border-radius:8px; background:#10142a; border:1px solid #2a3060; cursor:pointer; font-size:13px; }
+        .toggle-opt.selected { background:linear-gradient(135deg,var(--primary),var(--p2)); border:none; font-weight:700; }
+        .stat-box { background: var(--card); padding: 18px; border-radius: 10px; text-align: center; border: 1px solid #262c50; }
+        .stat-box .num { font-size: 34px; font-weight: 800; margin-top: 6px; }
+    
+/* ---- admin lock screen ---- */
+body.locked .container{display:none !important;}
+#lockScreen{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 30% 20%,#2a1478,#0a0d20 60%);}
+body.locked #lockScreen{display:flex;}
+.lock-box{width:100%;max-width:340px;text-align:center;background:rgba(22,27,52,.92);border:1.5px solid rgba(124,92,255,.55);border-radius:24px;padding:28px 20px 22px;box-shadow:0 0 30px rgba(124,58,237,.4);}
+.lock-icon{width:66px;height:66px;margin:0 auto 12px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;background:linear-gradient(135deg,#7c3aed,#ec4899);box-shadow:0 0 22px rgba(236,72,153,.5);}
+.lock-box h3{margin:0 0 4px;color:#fff;}
+.lock-box p{margin:0 0 16px;color:#9691b8;font-size:12px;}
+.lock-box input{text-align:center;letter-spacing:3px;margin-bottom:8px;}
+.lock-remember{display:flex;align-items:center;justify-content:center;gap:6px;color:#b9b5dd;font-size:12px;margin:2px 0 12px;}
+.lock-remember input{width:auto;margin:0;padding:0;}
+#lockMsg{min-height:18px;color:#f87171;font-size:12px;margin-bottom:8px;}
+</style>
+</head>
+<body class="locked">
+<div id="lockScreen">
+  <div class="lock-box">
+    <div class="lock-icon"><i class="fas fa-lock"></i></div>
+    <h3>অ্যাডমিন লগইন</h3>
+    <p>প্যানেলে ঢুকতে পাসওয়ার্ড দিন</p>
+    <input type="password" id="lockPass" placeholder="পাসওয়ার্ড" autocomplete="current-password" onkeydown="if(event.key==='Enter')adminLogin()">
+    <label class="lock-remember"><input type="checkbox" id="lockRemember"> এই ডিভাইসে মনে রাখুন</label>
+    <div id="lockMsg"></div>
+    <button class="action-btn" id="lockBtn" onclick="adminLogin()">লগইন</button>
+  </div>
+</div>
+
+<div class="container">
+    <div id="dashboard">
+        <h2>👑 Admin Control</h2>
+        <div class="dashboard-grid">
+            <div class="dash-btn" onclick="openSection('secVideo')"><i class="fas fa-video"></i> <span>ভিডিও আপলোড</span></div>
+            <div class="dash-btn" onclick="openSection('secAds')"><i class="fas fa-sack-dollar"></i> <span>অ্যাড সেটআপ</span></div>
+            <div class="dash-btn" onclick="openSection('secBlogger')"><i class="fab fa-blogger-b"></i> <span>Blogger</span></div>
+            <div class="dash-btn" onclick="openSection('secSortTabs')"><i class="fas fa-table-columns"></i> <span>উপরের ট্যাব</span></div>
+            <div class="dash-btn" onclick="openSection('secCat')"><i class="fas fa-tags"></i> <span>ক্যাটাগরি</span></div>
+            <div class="dash-btn" onclick="openSection('secJoinCh')"><i class="fab fa-telegram"></i> <span>চ্যানেল জয়েন</span></div>
+            <div class="dash-btn" onclick="openSection('secSplash')"><i class="fas fa-mobile-screen"></i> <span>স্প্ল্যাশ স্ক্রিন</span></div>
+            <div class="dash-btn" onclick="openSection('secLinks')"><i class="fas fa-link"></i> <span>মেনু লিংক</span></div>
+            <div class="dash-btn" onclick="openSection('secSettings')"><i class="fas fa-cogs"></i> <span>সেটিংস</span></div>
+            <div class="dash-btn" onclick="openSection('secLive')"><i class="fas fa-satellite-dish"></i> <span>ইউজার ও লাইভ</span></div>
+            <div class="dash-btn" onclick="openSection('secUnlockAds')"><i class="fas fa-lock"></i> <span>ভিডিও আনলক এড</span></div>
+        </div>
+    </div>
+
+    <!-- 1. VIDEO UPLOAD -->
+    <div id="secVideo" class="section">
+        <div class="header-row"><button class="back-btn" onclick="goHome()"><i class="fas fa-arrow-left"></i></button><h3>🎬 ভিডিও আপলোড</h3><div></div></div>
+        <label class="help-text">নাম</label><input type="text" id="vTitle" placeholder="Video Title">
+        <label class="help-text">ছবি (থাম্বনেইল URL)</label><button type="button" class="action-btn" style="padding:8px; margin-bottom:8px; background:#374151;" onclick="pickThumb('vImage')">📷 গ্যালারি থেকে ছবি বেছে নিন</button>
+        <img id="vImage_pv" style="display:none; width:100%; max-height:150px; object-fit:cover; border-radius:8px; margin-bottom:8px;">
+        <input type="text" id="vImage" placeholder="অথবা এখানে ছবির লিংক বসান (https://...)">
+        <label class="help-text">সময়কাল (ঐচ্ছিক, যেমন 2:25:30)</label><input type="text" id="vDuration" placeholder="2:25:30">
+
+        <label class="help-text">কনটেন্টের ধরন</label>
+        <div class="toggle-row">
+            <div class="toggle-opt selected" id="typePlay" onclick="setLinkType('play')"><i class="fas fa-play"></i> প্লেয়ারে চালু হবে</div>
+            <div class="toggle-opt" id="typeRedirect" onclick="setLinkType('redirect')"><i class="fas fa-arrow-up-right-from-square"></i> লিংকে রিডাইরেক্ট</div>
+        </div>
+        <label class="help-text">লিংক (mp4 / YouTube / এক্সটার্নাল লিংক)</label>
+        <input type="text" id="vLink" placeholder="https://...">
+
+        <label class="help-text">ভিডিও আনলক করতে কতটা এড দেখাতে হবে (০ থেকে ১০০)। ০ দিলে কোনো এড ছাড়াই ভিডিও সরাসরি চলবে।</label>
+        <div style="display:flex; gap:10px;">
+            <select id="vCat" style="flex:1"><option value="all">ক্যাটাগরি ছাড়া (শুধু All-এ থাকবে)</option></select>
+            <input type="number" id="vReq" value="0" min="0" max="100" style="flex:1" placeholder="Ads Count (0-100)">
+        </div>
+        <button class="action-btn" onclick="uploadVideo()">PUBLISH VIDEO</button>
+        <label class="help-text" style="margin-top:15px;">নিচের লিস্টে প্রতিটা ভিডিওর পাশে এড সংখ্যা বদলে ✓ বাটনে চাপ দিলে সাথে সাথে আপডেট হয়ে যাবে</label>
+        <div id="vList" style="margin-top:5px"></div>
+    </div>
+
+    <!-- 2. ADS SETUP -->
+    <div id="secAds" class="section">
+        <div class="header-row"><button class="back-btn" onclick="goHome()"><i class="fas fa-arrow-left"></i></button><h3>💰 অ্যাড সেটআপ</h3><div></div></div>
+
+        <div style="background:#161b34; padding:10px; border-radius:10px; margin-bottom:15px; border:1px solid #f45b8d;">
+            <h4 style="margin:0 0 10px; color:#f45b8d;">🚀 Monetag</h4>
+            <label class="help-text">Zone ID (Example: 10110498)</label>
+            <input type="number" id="monetagId" placeholder="10110498">
+            <button class="action-btn" style="padding:8px;" onclick="saveMonetag()">Save Monetag ID</button>
+        </div>
+
+        <div style="background:#161b34; padding:10px; border-radius:10px; margin-bottom:15px;">
+            <h4 style="margin:0 0 10px; color:#fff;">Adsgram Block ID</h4>
+            <input type="text" id="adsgramId" placeholder="Example: 12345">
+            <button class="action-btn" style="padding:8px;" onclick="addAdsgramId()">Add ID</button>
+            <div id="adsgramList"></div>
+        </div>
+
+        <div style="background:#161b34; padding:10px; border-radius:10px; margin-bottom:15px; border:1px solid #f59e0b;">
+            <h4 style="margin:0 0 10px; color:#f59e0b;">🟡 OnClick</h4>
+            <label class="help-text">Spot ID (OnClick ড্যাশবোর্ডের AD Code ID, যেমন: 469338)</label>
+            <input type="text" id="onclickId" placeholder="469338">
+            <button class="action-btn" style="padding:8px;" onclick="saveOnclick()">Save OnClick ID</button>
+            <button class="action-btn" style="padding:8px; margin-top:8px; background:#ef4444;" onclick="deleteOnclick()">OnClick ডিলিট করুন</button>
+        </div>
+
+        <div style="background:#161b34; padding:10px; border-radius:10px; margin-bottom:15px; border:1px solid #38bdf8;">
+            <h4 style="margin:0 0 10px; color:#38bdf8;">🔷 Adexium</h4>
+            <label class="help-text">Placement ID (WID) — Adexium ড্যাশবোর্ড থেকে কপি করুন</label>
+            <input type="text" id="adexiumId" placeholder="2f90424f-20ec-4ea1-aa10-...">
+            <button class="action-btn" style="padding:8px;" onclick="saveAdexium()">Save Adexium ID</button>
+            <button class="action-btn" style="padding:8px; margin-top:8px; background:#ef4444;" onclick="deleteAdexium()">Adexium ডিলিট করুন</button>
+        </div>
+
+        <div style="background:#161b34; padding:10px; border-radius:10px; margin-bottom:15px; border:1px solid #34d399;">
+            <h4 style="margin:0 0 10px; color:#34d399;">🟢 GigaPub</h4>
+            <label class="help-text">Project ID (GigaPub স্ক্রিপ্টের id=, যেমন: 8801)</label>
+            <input type="text" id="gigaId" placeholder="8801">
+            <button class="action-btn" style="padding:8px;" onclick="saveGiga()">Save GigaPub ID</button>
+            <button class="action-btn" style="padding:8px; margin-top:8px; background:#ef4444;" onclick="deleteGiga()">GigaPub ডিলিট করুন</button>
+        </div>
+
+        <div style="background:#161b34; padding:10px; border-radius:10px;">
+            <h4 style="margin:0 0 10px; color:#a855f7;">Banner Ads (HTML)</h4>
+            <textarea id="bannerCode" style="height:60px" placeholder='<a href="..."><img src="..."></a>'></textarea>
+            <button class="action-btn" style="padding:8px;" onclick="addBanner()">Add Banner</button>
+            <div id="bannerList"></div>
+        </div>
+
+        <div style="background:#161b34; padding:10px; border-radius:10px; margin-top:15px; border:1px solid #10b981;">
+            <h4 style="margin:0 0 10px; color:#10b981;">⏱️ ভিডিও মিডরোল অ্যাড টাইমিং</h4>
+            <label class="help-text">ভিডিও প্লে হওয়ার পর কত সেকেন্ড পরপর অ্যাড আসবে (কমা দিয়ে লিখুন, যেমন: 5,10,15,20)</label>
+            <input type="text" id="adTimings" placeholder="Example: 5,10,15,20">
+            <button class="action-btn" style="padding:8px;" onclick="saveAdTimings()">Save Ad Timings</button>
+        </div>
+    </div>
+
+    <!-- 3. CATEGORY -->
+    <div id="secBlogger" class="section">
+        <div class="header-row"><button class="back-btn" onclick="goHome()"><i class="fas fa-arrow-left"></i></button><h3>📝 Blogger</h3><div></div></div>
+
+        <div style="background:#161b34; padding:10px; border-radius:10px; margin-bottom:15px; border:1px solid #22c55e;">
+            <h4 style="margin:0 0 10px; color:#22c55e;">📝 Blogger ভিডিও</h4>
+            <label class="help-text">Blogger ব্লগের লিংক (এই ব্লগে ভিডিও পোস্ট করলে অ্যাপে অটো আসবে)</label>
+            <input type="text" id="bloggerUrl" placeholder="https://viralvideolink198.blogspot.com">
+            <label class="help-text">Blogger ভিডিও দেখানো</label>
+            <select id="bloggerEnabled"><option value="true">চালু</option><option value="false">বন্ধ</option></select>
+            <label class="help-text">প্রতিটা Blogger ভিডিও আনলক করতে কয়টা এড দেখতে হবে (০ = সরাসরি চলবে)</label>
+            <input type="number" id="bloggerAds" min="0" max="100" placeholder="1">
+            <button class="action-btn" style="padding:8px;" onclick="saveBlogger()">Save Blogger Settings</button>
+        </div>
+
+        <div style="background:#161b34; padding:10px; border-radius:10px; margin-bottom:15px; border:1px solid #38bdf8;">
+            <h4 style="margin:0 0 6px; color:#38bdf8;">🔗 Blogger পোস্টের ভিডিও লিংক</h4>
+            <p class="help-text" style="margin:0 0 10px;">Blogger-এ শুধু থাম্বনেইল (ছবি) আর টাইটেল দিয়ে পোস্ট করুন। তারপর এখানে এসে লোড করে প্রতিটা পোস্টের পাশে MP4 / ডাইরেক্ট লিংক বসান।</p>
+            <button class="action-btn" style="padding:8px;" onclick="loadBloggerPosts()">🔄 Blogger পোস্ট লোড করুন</button>
+            <div id="bloggerPostList" style="margin-top:10px;"></div>
+        </div>
+
+    </div>
+
+    <div id="secCat" class="section">
+        <div class="header-row"><button class="back-btn" onclick="goHome()"><i class="fas fa-arrow-left"></i></button><h3>🏷️ ক্যাটাগরি</h3><div></div></div>
+        <label class="help-text">ক্যাটাগরির নাম যা ইচ্ছা লিখুন (যেমন: ভাইরাল ভিডিও)। সেভ করার পর ভিডিও আপলোডের সময় লিস্ট থেকে বেছে নেবেন।</label>
+        <input type="text" id="cName" placeholder="ক্যাটাগরির নাম">
+        <button class="action-btn" onclick="addCategory()">Add</button>
+        <button class="action-btn" style="padding:10px; margin-top:10px; background:#ef4444;" onclick="deleteAllCategories()">🗑️ সব ক্যাটাগরি মুছে ফেলুন</button>
+        <div id="catList"></div>
+    </div>
+
+    <!-- SORT TABS (উপরের ট্যাব — ইচ্ছামতো যত খুশি যোগ করা যাবে) -->
+    <div id="secSortTabs" class="section">
+        <div class="header-row"><button class="back-btn" onclick="goHome()"><i class="fas fa-arrow-left"></i></button><h3>📑 উপরের ট্যাব</h3><div></div></div>
+        <label class="help-text">এখানে যত খুশি ট্যাব যোগ করতে পারবেন (কোনো লিমিট নেই)। নাম আপনার ইচ্ছামতো, শুধু কোন নিয়মে ভিডিও সাজাবে সেটা বেছে দিন।</label>
+        <input type="text" id="stLabel" placeholder="ট্যাবের নাম (যেমন: ট্রেন্ডিং)">
+        <select id="stType">
+            <option value="trending">ভিউ অনুযায়ী (বেশি ভিউ আগে)</option>
+            <option value="new">নতুন আপলোড আগে</option>
+        </select>
+        <button class="action-btn" onclick="addSortTab()">Add Tab</button>
+        <div id="sortTabList" style="margin-top:10px;"></div>
+    </div>
+
+    <!-- JOIN CHANNEL/GROUP (unlimited, empty list = feature off) -->
+    <div id="secJoinCh" class="section">
+        <div class="header-row"><button class="back-btn" onclick="goHome()"><i class="fas fa-arrow-left"></i></button><h3>📢 চ্যানেল জয়েন</h3><div></div></div>
+
+        <label class="help-text">এই পেজ পুরোপুরি চালু/বন্ধ করুন (তালিকা মুছতে হবে না — বন্ধ করলে চ্যানেলগুলো সেভ থেকে যাবে, পরে আবার চালু করলে সব ফিরে আসবে)</label>
+        <div class="toggle-row">
+            <div class="toggle-opt selected" id="jcOn" onclick="setJoinChEnabled(true)"><i class="fas fa-toggle-on"></i> চালু</div>
+            <div class="toggle-opt" id="jcOff" onclick="setJoinChEnabled(false)"><i class="fas fa-toggle-off"></i> বন্ধ</div>
+        </div>
+
+        <label class="help-text">এখানে যত খুশি চ্যানেল/গ্রুপ লিংক যোগ করতে পারবেন। লিস্টে অন্তত ১টা থাকলে ও উপরের টগল "চালু" থাকলে ইউজারকে আগে জয়েন করতে বলবে।</label>
+        <input type="text" id="jcLabel" placeholder="নাম (যেমন: আমাদের মেইন চ্যানেল)">
+        <input type="text" id="jcLink" placeholder="জয়েন লিংক: https://t.me/yourchannel">
+        <button class="action-btn" onclick="addJoinChannel()">Add</button>
+        <div id="joinChList" style="margin-top:10px;"></div>
+    </div>
+
+    <!-- SPLASH SCREEN CUSTOMIZATION -->
+    <div id="secSplash" class="section">
+        <div class="header-row"><button class="back-btn" onclick="goHome()"><i class="fas fa-arrow-left"></i></button><h3>📱 স্প্ল্যাশ স্ক্রিন</h3><div></div></div>
+
+        <div style="background:#161b34; padding:10px; border-radius:10px; margin-bottom:15px; border:1px solid #6366f1;">
+            <h4 style="margin:0 0 10px; color:#6366f1;">🎨 ব্যাকগ্রাউন্ড</h4>
+            <label class="help-text">ব্যাকগ্রাউন্ড কীভাবে দেখাবে বেছে নিন</label>
+            <div class="toggle-row">
+                <div class="toggle-opt selected" id="bgModeDefault" onclick="setSplashBgMode('default')">ডিফল্ট</div>
+                <div class="toggle-opt" id="bgModeGradient" onclick="setSplashBgMode('gradient')">একাধিক রং</div>
+                <div class="toggle-opt" id="bgModeImage" onclick="setSplashBgMode('image')">নিজের ছবি</div>
+            </div>
+
+            <!-- ডিফল্ট: ২টা রং -->
+            <div id="bgPanelDefault">
+                <label class="help-text">২টা রং দিয়ে গ্র্যাডিয়েন্ট (না বদলালে অরিজিনাল ডার্ক-পার্পল থিম থাকবে)</label>
+                <div style="display:flex; gap:10px; margin-bottom:10px;">
+                    <input type="color" id="splashBg1" value="#1c1440" style="flex:1; height:46px; padding:4px;">
+                    <input type="color" id="splashBg2" value="#0b0e23" style="flex:1; height:46px; padding:4px;">
+                </div>
+                <button class="action-btn" style="padding:8px;" onclick="saveSplashBg()">Save</button>
+                <button class="action-btn" style="padding:8px; margin-top:8px; background:#374151;" onclick="resetSplashBg()">ডিফল্ট রং-এ ফিরে যান</button>
+            </div>
+
+            <!-- একাধিক রং -->
+            <div id="bgPanelGradient" class="hidden">
+                <label class="help-text">যত খুশি রং যোগ করুন, সবগুলো মিলিয়ে একটা গ্র্যাডিয়েন্ট ব্যাকগ্রাউন্ড হবে</label>
+                <div style="display:flex; gap:10px; margin-bottom:8px;">
+                    <input type="color" id="bgColorPick" value="#7c3aed" style="flex:1; height:46px; padding:4px;">
+                    <button class="action-btn" style="width:auto; padding:0 18px;" onclick="addBgColor()">Add</button>
+                </div>
+                <div id="bgColorList"></div>
+            </div>
+
+            <!-- নিজের ছবি -->
+            <div id="bgPanelImage" class="hidden">
+                <label class="help-text">ব্যাকগ্রাউন্ড ছবির URL দিন (ছবির উপর হালকা ডার্ক ওভারলে অটো বসে যাবে যাতে লেখা পড়া যায়)</label>
+                <input type="text" id="bgImageUrl" placeholder="https://...">
+                <button class="action-btn" style="padding:8px;" onclick="saveBgImage()">Save Image</button>
+            </div>
+        </div>
+
+        <div style="background:#161b34; padding:10px; border-radius:10px; border:1px solid #f59e0b;">
+            <h4 style="margin:0 0 10px; color:#f59e0b;">🃏 কার্ড (উপরে উঠতে থাকা)</h4>
+            <label class="help-text">এখানে যত খুশি কার্ড যোগ করতে পারবেন। সব কার্ড ডিলিট করে দিলে ডিফল্ট ৬টা কার্ড আবার ফিরে আসবে।</label>
+            <input type="text" id="scLabel" placeholder="কার্ডের নাম (যেমন: Exclusive Collection)">
+            <input type="text" id="scSub" placeholder="ছোট ব্যাজ টেক্সট (যেমন: 🔥 Hot) — ঐচ্ছিক">
+            <input type="text" id="scIcon" placeholder="ইমোজি (✨) অথবা PNG ছবির লিংক (https://...)">
+            <label class="help-text">কার্ডের ব্যাকগ্রাউন্ড ছবি (ঐচ্ছিক — দিলে নিচের গ্র্যাডিয়েন্ট রং-এর বদলে এই ছবিই দেখাবে)</label>
+            <button type="button" class="action-btn" style="padding:8px; margin-bottom:8px; background:#374151;" onclick="pickCardImage('scImage')">📷 গ্যালারি থেকে ছবি বেছে নিন</button>
+            <img id="scImage_pv" style="display:none; width:100%; max-height:130px; object-fit:cover; border-radius:8px; margin-bottom:8px;">
+            <input type="text" id="scImage" placeholder="অথবা ছবির লিংক দিন https://... (ফাঁকা রাখলে গ্র্যাডিয়েন্ট রং ব্যবহার হবে)">
+            <label class="help-text">কার্ডের গ্র্যাডিয়েন্ট রং</label>
+            <div style="display:flex; gap:10px; margin-bottom:10px;">
+                <input type="color" id="scColor1" value="#7c3aed" style="flex:1; height:46px; padding:4px;">
+                <input type="color" id="scColor2" value="#c026d3" style="flex:1; height:46px; padding:4px;">
+            </div>
+            <button class="action-btn" onclick="addSplashCard()">Add Card</button>
+            <div id="splashCardList" style="margin-top:10px;"></div>
+        </div>
+    </div>
+
+
+    <!-- 4. LINKS -->
+    <div id="secLinks" class="section">
+        <div class="header-row"><button class="back-btn" onclick="goHome()"><i class="fas fa-arrow-left"></i></button><h3>🔗 লিংক</h3><div></div></div>
+        <input type="text" id="lTitle" placeholder="Title">
+        <input type="text" id="lUrl" placeholder="URL">
+        <button class="action-btn" onclick="addLink()">Add</button>
+        <div id="linkList"></div>
+    </div>
+
+    <!-- 5. SETTINGS -->
+    <div id="secSettings" class="section">
+        <div class="header-row"><button class="back-btn" onclick="goHome()"><i class="fas fa-arrow-left"></i></button><h3>⚙️ সেটিংস</h3><div></div></div>
+        <label class="help-text">Telegram Bot App Link (Direct Link)</label>
+        <input type="text" id="sBot" placeholder="https://t.me/your_bot/app">
+        <label class="help-text">Daily Ad Limit (per user)</label>
+        <input type="number" id="sLimit">
+        <label class="help-text">সাইটের নাম (Site Name)</label>
+        <input type="text" id="sSiteName" placeholder="Viral Link Video">
+
+        <div style="background:#161b34; padding:10px; border-radius:10px; margin-top:15px; border:1px solid #ec4899;">
+            <h4 style="margin:0 0 10px; color:#ec4899;">🎨 হোম পেজ ডিজাইন</h4>
+            <label class="help-text">ইউজার প্যানেলের হোম পেজে ভিডিওগুলো কীভাবে দেখাবে বেছে নিন</label>
+            <select id="sHomeDesign">
+                <option value="default">ডিফল্ট (২ কলাম গ্রিড)</option>
+                <option value="classic">ক্লাসিক (একটার নিচে একটা বড় কার্ড)</option>
+            </select>
+        </div>
+
+        <div style="background:#161b34; padding:10px; border-radius:10px; margin-top:15px; border:1px solid #22c55e;">
+            <h4 style="margin:0 0 10px; color:#22c55e;">📤 Share Settings</h4>
+            <label class="help-text">Required Shares — নতুন ইউজারকে সব ভিডিও একবারে আনলক করতে কয়টা লিংক শেয়ার করতে হবে। "0" দিলে Share-to-Unlock সিস্টেম সম্পূর্ণ বন্ধ থাকবে, ইউজার প্যানেলে এই পেজ একদমই দেখাবে না।</label>
+            <select id="sRequiredShares">
+                <option value="0">0 (Share সিস্টেম বন্ধ)</option>
+                <option value="3">3 Shares</option>
+                <option value="4">4 Shares</option>
+                <option value="5">5 Shares</option>
+                <option value="6">6 Shares</option>
+            </select>
+        </div>
+        <div style="background:#161b34; padding:10px; border-radius:10px; margin-top:15px; border:1px solid #ef4444;">
+            <h4 style="margin:0 0 10px; color:#ef4444;">⚠️ Danger Zone</h4>
+            <label class="help-text">এখানে চাপ দিলে অ্যাপের সব ভিডিও একসাথে মুছে যাবে। মুছলে আর ফেরত আনা যাবে না। নিশ্চিত করতে দুইবার জিজ্ঞেস করা হবে।</label>
+            <button class="action-btn" style="margin-top:8px; background:linear-gradient(135deg,#dc2626,#7f1d1d); color:#fff;" onclick="deleteAllVideos()"><i class="fas fa-trash"></i> অল ভিডিও ডিলিট</button>
+        </div>
+        <div style="background:#161b34; padding:10px; border-radius:10px; margin-top:15px; border:1px solid #f59e0b;">
+            <h4 style="margin:0 0 10px; color:#f59e0b;">🔐 অ্যাডমিন পাসওয়ার্ড</h4>
+            <label class="help-text">নতুন পাসওয়ার্ড দিয়ে সেভ করলে এখন থেকে এটা দিয়েই ঢুকতে হবে। কোনো পাসওয়ার্ড সেট না থাকলে কোডের ডিফল্ট পাসওয়ার্ড কাজ করবে।</label>
+            <input type="password" id="newAdminPass" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর)">
+            <input type="password" id="newAdminPass2" placeholder="আবার লিখুন">
+            <button class="action-btn" style="padding:10px;" onclick="changeAdminPassword()">পাসওয়ার্ড সেভ করুন</button>
+            <button class="action-btn" style="padding:10px; margin-top:8px; background:#2a3060;" onclick="resetAdminPassword()">কোডের ডিফল্টে ফিরুন</button>
+            <button class="action-btn" style="padding:10px; margin-top:8px; background:#2a3060;" onclick="adminLogout()"><i class="fas fa-sign-out-alt"></i> লগআউট</button>
+        </div>
+        <button class="action-btn" style="margin-top:15px;" onclick="saveSettings()">Save</button>
+    </div>
+
+    <!-- 6. LIVE USERS & TOTAL VISITS & AUTO AD TIMER -->
+    <div id="secLive" class="section">
+        <div class="header-row"><button class="back-btn" onclick="goHome()"><i class="fas fa-arrow-left"></i></button><h3>📡 ইউজার ও লাইভ</h3><div></div></div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+            <div class="stat-box">
+                <div class="help-text" style="margin:0;">এই মুহূর্তে আছে</div>
+                <div id="liveUserCount" class="num" style="color:#22c55e;">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="help-text" style="margin:0;">সর্বমোট ইউজার</div>
+                <div id="totalVisitCount" class="num" style="color:#22d3ee;">0</div>
+            </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:15px;">
+            <div class="stat-box">
+                <div class="help-text" style="margin:0;">গত ১ ঘন্টায় নতুন</div>
+                <div id="new1hCount" class="num" style="color:#f59e0b;">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="help-text" style="margin:0;">গত ২৪ ঘন্টায় নতুন</div>
+                <div id="new24hCount" class="num" style="color:#a855f7;">0</div>
+            </div>
+        </div>
+
+        <div style="background:#161b34; padding:10px; border-radius:10px; border:1px solid #ec4899; margin-bottom:15px;">
+            <h4 style="margin:0 0 10px; color:#ec4899;">⏱️ অটো এড টাইমার</h4>
+            <label class="help-text">ইউজার প্যানেলে ঢোকার পর ভিডিও প্লে না করলে, কত সেকেন্ড পর নিজে নিজে একটা এড দেখানো হবে (0 দিলে বন্ধ থাকবে)</label>
+            <input type="number" id="autoAdIdleSec" placeholder="Example: 30">
+            <button class="action-btn" onclick="saveAutoAdIdle()">Save</button>
+        </div>
+
+        <div style="background:#161b34; padding:10px; border-radius:10px; border:1px solid #22d3ee;">
+            <h4 style="margin:0 0 10px; color:#22d3ee;">👤 ইউজার লিস্ট (Telegram ID)</h4>
+            <label class="help-text">⚠️ যারা বট ব্লক করেছে তাদের বাদ দেওয়া সম্ভব না — এটা যাচাই করতে সরাসরি Telegram Bot API-তে কল করার মতো ব্যাকএন্ড দরকার, যা এই প্রজেক্টে নেই।</label>
+            <div id="userIdList" style="max-height:340px; overflow-y:auto; margin-top:8px;"></div>
+        </div>
+    </div>
+
+    <!-- 7. VIDEO UNLOCK ADS CONTROL -->
+    <div id="secUnlockAds" class="section">
+        <div class="header-row"><button class="back-btn" onclick="goHome()"><i class="fas fa-arrow-left"></i></button><h3>🔒 ভিডিও আনলক এড</h3><div></div></div>
+
+        <div style="background:#161b34; padding:10px; border-radius:10px; margin-bottom:15px; border:1px solid #f59e0b;">
+            <h4 style="margin:0 0 10px; color:#f59e0b;">⏱️ পরপর এডের মাঝে বিরতি (গ্যাপ টাইমার)</h4>
+            <label class="help-text">একটা এড দেখা শেষ হওয়ার পর, পরেরটা দেখার বাটন কত সেকেন্ড পর আবার চাপা যাবে সেটা এখানে সেট করুন। ১ম এডের আগে কোনো সময় থাকবে না। ০ দিলে বিরতি ছাড়াই সাথে সাথে পরের এড দেখানো যাবে।</label>
+            <input type="number" id="unlockAdGapSec" min="0" placeholder="Example: 5">
+            <button class="action-btn" style="padding:8px;" onclick="saveUnlockAdGap()">Save Gap Time</button>
+        </div>
+
+        <label class="help-text">প্রতিটা ভিডিও প্লে হওয়ার আগে কয়টা এড দেখতে হবে সেটা এখান থেকে বদলান (০ থেকে ১০০)। ০ দিলে সেই ভিডিওতে কোনো এড ছাড়াই সরাসরি প্লে হবে।</label>
+        <input type="text" id="unlockSearchBox" placeholder="ভিডিও খুঁজুন..." style="margin-top:10px;">
+        <div id="unlockAdsList" style="margin-top:5px"></div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+    import { getDatabase, ref, set, push, get, onValue, remove, update, runTransaction } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDqCulMFqDj-4_oC4qVi1A0ClQblnAB3Rc",
+        authDomain: "mini-fcb33.firebaseapp.com",
+        databaseURL: "https://mini-fcb33-default-rtdb.firebaseio.com",
+        projectId: "mini-fcb33",
+        storageBucket: "mini-fcb33.firebasestorage.app",
+        messagingSenderId: "658746788080",
+        appId: "1:658746788080:web:61d267fc77668afc699a35",
+        measurementId: "G-F5BE2HY34V"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    /* ================= ADMIN PASSWORD LOCK =================
+       কোড থেকে ডিফল্ট পাসওয়ার্ড বদলাতে নিচের লাইনটা এডিট করুন।
+       অ্যাডমিন সেটিংস থেকে নতুন পাসওয়ার্ড সেট করলে সেটাই (Firebase-এ) প্রাধান্য পাবে। */
+    const ADMIN_CODE_PASSWORD = 'Rajesh12@';
+    const PW_PATH = 'settings/admin_pass_hash';
+    async function pwHash(t){
+        try{
+            if(window.crypto && crypto.subtle){
+                const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('vlv::'+t));
+                return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+            }
+        }catch(e){}
+        let h=5381; const str='vlv::'+t; for(let i=0;i<str.length;i++) h=((h<<5)+h+str.charCodeAt(i))>>>0;
+        return 'x'+h.toString(16);
+    }
+    async function requiredHash(){
+        const snap = await get(ref(db, PW_PATH));
+        return snap.exists() ? snap.val() : await pwHash(ADMIN_CODE_PASSWORD);
+    }
+    const store = {
+        get(){ try{ return localStorage.getItem('adm_h') || sessionStorage.getItem('adm_h'); }catch(e){ return null; } },
+        set(h, remember){ try{ sessionStorage.setItem('adm_h',h); if(remember) localStorage.setItem('adm_h',h); else localStorage.removeItem('adm_h'); }catch(e){} },
+        clear(){ try{ sessionStorage.removeItem('adm_h'); localStorage.removeItem('adm_h'); }catch(e){} }
+    };
+    const lockMsg = m => { document.getElementById('lockMsg').textContent = m||''; };
+    function unlockPanel(){ document.body.classList.remove('locked'); }
+    let failCount=0, lockedUntil=0;
+    window.adminLogin = async () => {
+        const now = Date.now();
+        if(now < lockedUntil){ lockMsg('অনেকবার ভুল হয়েছে, '+Math.ceil((lockedUntil-now)/1000)+' সেকেন্ড পরে চেষ্টা করুন'); return; }
+        const pass = document.getElementById('lockPass').value;
+        if(!pass){ lockMsg('পাসওয়ার্ড লিখুন'); return; }
+        const btn = document.getElementById('lockBtn'); btn.disabled = true; lockMsg('');
+        try{
+            const [need, got] = [await requiredHash(), await pwHash(pass)];
+            if(got === need){
+                store.set(got, document.getElementById('lockRemember').checked);
+                failCount=0; document.getElementById('lockPass').value=''; unlockPanel();
+            }else{
+                failCount++;
+                if(failCount>=5){ lockedUntil=Date.now()+30000; failCount=0; lockMsg('৫ বার ভুল! ৩০ সেকেন্ড অপেক্ষা করুন'); }
+                else lockMsg('ভুল পাসওয়ার্ড');
+            }
+        }catch(e){ lockMsg('সার্ভারে সংযোগ করা যায়নি, ইন্টারনেট দেখে আবার চেষ্টা করুন'); }
+        btn.disabled = false;
+    };
+    // আগে লগইন করা থাকলে (মনে রাখা হলে) অটো আনলক
+    (async()=>{
+        const saved = store.get(); if(!saved) return;
+        try{ if(saved === await requiredHash()) unlockPanel(); else store.clear(); }catch(e){}
+    })();
+    window.changeAdminPassword = async () => {
+        const a = document.getElementById('newAdminPass').value, b = document.getElementById('newAdminPass2').value;
+        if(a.length < 4) return alert('পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে');
+        if(a !== b) return alert('দুইটা পাসওয়ার্ড মিলছে না');
+        const h = await pwHash(a);
+        set(ref(db, PW_PATH), h).then(()=>{
+            const remembered = !!(()=>{try{return localStorage.getItem('adm_h');}catch(e){return null;}})();
+            store.set(h, remembered);
+            document.getElementById('newAdminPass').value=''; document.getElementById('newAdminPass2').value='';
+            alert('নতুন পাসওয়ার্ড সেভ হয়েছে!');
+        }).catch(e=>alert('সেভ করা যায়নি: '+e.message));
+    };
+    window.resetAdminPassword = async () => {
+        if(!confirm('অ্যাডমিন সেটিংসের পাসওয়ার্ড মুছে কোডের ডিফল্ট পাসওয়ার্ডে ফিরবেন?')) return;
+        remove(ref(db, PW_PATH)).then(async()=>{ store.set(await pwHash(ADMIN_CODE_PASSWORD), false); alert('কোডের ডিফল্ট পাসওয়ার্ড চালু হয়েছে।'); }).catch(e=>alert('ব্যর্থ: '+e.message));
+    };
+    window.adminLogout = () => { store.clear(); location.reload(); };
+
+
+    // লাইভ ইউজার কাউন্ট
+    onValue(ref(db, 'presence'), s => {
+        const n = s.val() ? Object.keys(s.val()).length : 0;
+        const el = document.getElementById('liveUserCount');
+        if(el) el.textContent = n;
+    });
+    // সর্বমোট ভিজিটর কাউন্ট
+    onValue(ref(db, 'stats/visitors'), s => {
+        const val = s.val() || {};
+        const entries = Object.entries(val);
+        const now = Date.now();
+        const ONE_HOUR = 60*60*1000, ONE_DAY = 24*ONE_HOUR;
+        let new1h = 0, new24h = 0;
+        const rows = [];
+        entries.forEach(([key, v]) => {
+            // পুরনো এন্ট্রি (শুধু true) হতে পারে — সেগুলোর সময় জানা নেই, শুধু টোটাল কাউন্টে ধরা হবে
+            const isObj = v && typeof v === 'object';
+            const id = isObj && v.id ? v.id : key;
+            const firstSeen = isObj ? v.firstSeen : null;
+            if(firstSeen){
+                if(now - firstSeen <= ONE_HOUR) new1h++;
+                if(now - firstSeen <= ONE_DAY) new24h++;
+            }
+            rows.push({ id, firstSeen });
+        });
+        document.getElementById('totalVisitCount').textContent = entries.length;
+        document.getElementById('new1hCount').textContent = new1h;
+        document.getElementById('new24hCount').textContent = new24h;
+
+        rows.sort((a,b) => (b.firstSeen||0) - (a.firstSeen||0));
+        const listEl = document.getElementById('userIdList');
+        if(listEl){
+            listEl.innerHTML = rows.length ? rows.map(r => `
+                <div class="list-item">
+                    <span style="flex:1; font-family:monospace;">${r.id}</span>
+                    <small style="color:#888;">${r.firstSeen ? new Date(r.firstSeen).toLocaleString('bn-BD') : 'পুরনো এন্ট্রি'}</small>
+                </div>`).join('') : '<p style="text-align:center;color:#666;">এখনো কোনো ইউজার নেই</p>';
+        }
+    });
+
+    window.openSection = (id) => { document.getElementById('dashboard').style.display='none'; document.querySelectorAll('.section').forEach(d=>d.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+    window.goHome = () => { document.querySelectorAll('.section').forEach(d=>d.classList.remove('active')); document.getElementById('dashboard').style.display='block'; }
+    window.del = (path) => { if(confirm('Delete?')) remove(ref(db, path)); }
+
+    window.saveAutoAdIdle = () => {
+        const v = parseInt(document.getElementById('autoAdIdleSec').value) || 0;
+        update(ref(db, 'settings'), { auto_ad_idle_seconds: v }).then(()=>alert('Auto Ad Timer Saved!'));
+    }
+
+    // VIDEO
+    let currentLinkType = 'play';
+    window.setLinkType = (t) => {
+        currentLinkType = t;
+        document.getElementById('typePlay').classList.toggle('selected', t==='play');
+        document.getElementById('typeRedirect').classList.toggle('selected', t==='redirect');
+    }
+
+    window.uploadVideo = () => {
+        const t=document.getElementById('vTitle').value, i=document.getElementById('vImage').value, l=document.getElementById('vLink').value;
+        const duration = document.getElementById('vDuration').value.trim();
+        let req = parseInt(document.getElementById('vReq').value);
+        if(isNaN(req)) req = 0;
+        req = Math.max(0, Math.min(100, req));
+        if(t&&i&&l) push(ref(db, 'videos'), { name:t, image_url:i, download_link:l, duration:duration, link_type:currentLinkType, category:document.getElementById('vCat').value, ad_watches_required:req, created_at:Date.now() }).then(()=>{
+            alert('Done!');
+            document.getElementById('vReq').value = 0;
+            document.getElementById('vTitle').value='';
+            document.getElementById('vImage').value=''; { const pv=document.getElementById('vImage_pv'); if(pv){ pv.style.display='none'; pv.removeAttribute('src'); } }
+            document.getElementById('vLink').value='';
+            document.getElementById('vDuration').value='';
+        });
+    }
+    let allVideosCache = [];
+    onValue(ref(db, 'videos'), s=>{
+        allVideosCache = [];
+        if(s.val()) Object.entries(s.val()).reverse().forEach(([k,v])=>allVideosCache.push([k,v]));
+        renderVList();
+        renderUnlockAdsList();
+    });
+    function escAttr(s) { return String(s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    function renderVList() {
+        const d=document.getElementById('vList'); d.innerHTML='';
+        allVideosCache.forEach(([k,v])=>d.innerHTML+=`
+            <div class="list-item" style="flex-direction:column; align-items:stretch;">
+                <div style="display:flex; align-items:center;">
+                    <img src="${v.image_url}" width="30" style="border-radius:4px;">
+                    <span style="flex:1; margin:0 8px;">${v.name}</span>
+                    <input type="number" min="0" max="100" value="${v.ad_watches_required||0}" id="req_${k}" style="width:55px; padding:6px; margin:0 6px; text-align:center;">
+                    <button class="del-btn" style="background:#10b981; margin-right:6px;" onclick="updateAdCount('${k}')"><i class="fas fa-check"></i></button>
+                    <button class="del-btn" style="background:#3b82f6; margin-right:6px;" onclick="toggleEditVideo('${k}')"><i class="fas fa-pen"></i></button>
+                    <button class="del-btn" onclick="del('videos/${k}')">X</button>
+                </div>
+                <div id="edit_${k}" style="display:none; margin-top:12px; border-top:1px solid #262c50; padding-top:10px;">
+                    <label class="help-text">নাম</label>
+                    <input type="text" id="etitle_${k}" value="${escAttr(v.name)}">
+                    <label class="help-text">ছবি (Image URL)</label>
+                    <button type="button" class="action-btn" style="padding:8px; margin-bottom:8px; background:#374151;" onclick="pickThumb('eimage_${k}')">📷 গ্যালারি থেকে ছবি বেছে নিন</button>
+                        <img id="eimage_${k}_pv" style="display:none; width:100%; max-height:130px; object-fit:cover; border-radius:8px; margin-bottom:8px;">
+                        <input type="text" id="eimage_${k}" value="${escAttr(v.image_url)}">
+                    <label class="help-text">ভিডিও লিংক</label>
+                    <input type="text" id="elink_${k}" value="${escAttr(v.download_link)}">
+                    <label class="help-text">সময়কাল</label>
+                    <input type="text" id="eduration_${k}" value="${escAttr(v.duration||'')}">
+                    <button class="action-btn" style="padding:8px;" onclick="saveEditVideo('${k}')">আপডেট করুন</button>
+                </div>
+            </div>`);
+    }
+    window.toggleEditVideo = (k) => {
+        const el = document.getElementById('edit_'+k);
+        if(el) el.style.display = (el.style.display === 'none' || !el.style.display) ? 'block' : 'none';
+    }
+    window.saveEditVideo = (k) => {
+        const name = document.getElementById('etitle_'+k).value.trim();
+        const image_url = document.getElementById('eimage_'+k).value.trim();
+        const download_link = document.getElementById('elink_'+k).value.trim();
+        const duration = document.getElementById('eduration_'+k).value.trim();
+        if(!name || !image_url || !download_link) { alert('নাম, ছবির লিংক আর ভিডিও লিংক — সবগুলো ঘর পূরণ করুন'); return; }
+        update(ref(db, 'videos/'+k), { name, image_url, download_link, duration }).then(()=>alert('ভিডিও আপডেট হয়েছে!'));
+    }
+    function renderUnlockAdsList() {
+        const d = document.getElementById('unlockAdsList');
+        if(!d) return;
+        const q = (document.getElementById('unlockSearchBox').value || '').toLowerCase();
+        const list = allVideosCache.filter(([k,v]) => v.name.toLowerCase().includes(q));
+        d.innerHTML = list.length ? '' : '<p style="text-align:center;color:#666;">কোনো ভিডিও পাওয়া যায়নি</p>';
+        list.forEach(([k,v]) => d.innerHTML += `
+            <div class="list-item">
+                <img src="${v.image_url}" width="30" style="border-radius:4px;">
+                <span style="flex:1; margin:0 8px;">${v.name}</span>
+                <input type="number" min="0" max="100" value="${v.ad_watches_required||0}" id="ureq_${k}" style="width:55px; padding:6px; margin:0 6px; text-align:center;">
+                <button class="del-btn" style="background:#10b981;" onclick="updateAdCountUnlock('${k}')"><i class="fas fa-check"></i></button>
+            </div>`);
+    }
+    document.getElementById('unlockSearchBox').oninput = renderUnlockAdsList;
+    window.updateAdCount = (k) => {
+        let v = parseInt(document.getElementById('req_'+k).value);
+        if(isNaN(v)) v = 0;
+        v = Math.max(0, Math.min(100, v));
+        document.getElementById('req_'+k).value = v;
+        update(ref(db, 'videos/'+k), { ad_watches_required: v }).then(()=>alert('এড সংখ্যা আপডেট হয়েছে!'));
+    }
+    window.updateAdCountUnlock = (k) => {
+        let v = parseInt(document.getElementById('ureq_'+k).value);
+        if(isNaN(v)) v = 0;
+        v = Math.max(0, Math.min(100, v));
+        document.getElementById('ureq_'+k).value = v;
+        update(ref(db, 'videos/'+k), { ad_watches_required: v }).then(()=>alert('এড সংখ্যা আপডেট হয়েছে!'));
+    }
+
+    // ADS
+    window.saveMonetag = () => {
+        const mid = document.getElementById('monetagId').value;
+        update(ref(db, 'settings'), { monetag_id: mid }).then(()=>alert('Monetag ID Saved!'));
+    }
+    // Blogger ভিডিও সেটিং
+    window.saveBlogger = () => {
+        const url = document.getElementById('bloggerUrl').value.trim().replace(/\/+$/,'');
+        const enabled = document.getElementById('bloggerEnabled').value === 'true';
+        let ads = parseInt(document.getElementById('bloggerAds').value, 10); if(isNaN(ads)) ads = 1; ads = Math.max(0, Math.min(100, ads));
+        update(ref(db, 'settings'), { blogger_url: url || null, blogger_enabled: enabled, blogger_ad_watches: ads }).then(()=>alert('Blogger সেটিং সেভ হয়েছে!'));
+    }
+    // Blogger পোস্টের ভিডিও লিংক
+    let bloggerPostsCache = [], bloggerLinksAdmin = {};
+    const escH = s => String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    onValue(ref(db, 'blogger_links'), s => { bloggerLinksAdmin = s.val() || {}; if (bloggerPostsCache.length) renderBloggerPosts(); });
+    function renderBloggerPosts() {
+        const box = document.getElementById('bloggerPostList');
+        if (!bloggerPostsCache.length) { box.innerHTML = '<p class="help-text">কোনো পোস্ট পাওয়া যায়নি।</p>'; return; }
+        box.innerHTML = bloggerPostsCache.map(p => {
+            const L = bloggerLinksAdmin[p.id] || {};
+            const status = L.url ? '<span style="color:#22c55e;">✅ লিংক দেওয়া আছে</span>' : (p.hasVideo ? '<span style="color:#38bdf8;">🎬 পোস্টেই ভিডিও আছে</span>' : '<span style="color:#f59e0b;">⚠️ লিংক নেই (অ্যাপে দেখাবে না)</span>');
+            return '<div style="background:#0f1226; padding:8px; border-radius:8px; margin-bottom:8px;">'
+              + '<div style="display:flex; gap:8px; align-items:center; margin-bottom:6px;">'
+              + (p.thumb ? '<img src="'+escH(p.thumb)+'" style="width:64px; height:40px; object-fit:cover; border-radius:6px;">' : '')
+              + '<div style="flex:1; min-width:0;"><div style="font-size:13px; font-weight:700;">'+escH(p.title)+'</div><div class="help-text" style="margin:0;">'+status+'</div></div></div>'
+              + '<input type="text" id="bl-url-'+p.id+'" placeholder="ভিডিও MP4 / ডাইরেক্ট লিংক" value="'+escH(L.url||'')+'">'
+              + '<div style="display:flex; gap:6px;">'
+              + '<select id="bl-type-'+p.id+'" style="flex:1;"><option value="play"'+(L.type==='redirect'?'':' selected')+'>প্লেয়ারে চলবে</option><option value="redirect"'+(L.type==='redirect'?' selected':'')+'>লিংকে নিয়ে যাবে</option></select>'
+              + '<input type="number" min="0" max="100" id="bl-ads-'+p.id+'" placeholder="এড (ফাঁকা = ডিফল্ট)" value="'+(L.ads===undefined||L.ads===null?'':escH(L.ads))+'" style="flex:1;">'
+              + '</div>'
+              + '<button class="action-btn" style="padding:8px;" onclick="saveBloggerLink(\''+p.id+'\')">Save</button></div>';
+        }).join('');
+    }
+    window.loadBloggerPosts = () => {
+        const url = (document.getElementById('bloggerUrl').value.trim() || 'https://viralvideolink198.blogspot.com').replace(/\/+$/,'');
+        const box = document.getElementById('bloggerPostList'); box.innerHTML = '<p class="help-text">লোড হচ্ছে...</p>';
+        const cb = '__abl' + Date.now(); const sc = document.createElement('script');
+        window[cb] = d => {
+            const entries = (d && d.feed && d.feed.entry) || [];
+            bloggerPostsCache = entries.map((e, i) => {
+                const body = e.content ? e.content.$t : (e.summary ? e.summary.$t : '');
+                const im = body.match(/<img[^>]+src=["']([^"']+)["']/i);
+                const pid = ((e.id.$t.split('post-')[1]) || String(i)).replace(/[^0-9a-zA-Z_-]/g, '');
+                return { id: 'blg' + pid, title: e.title.$t || 'Untitled',
+                    thumb: e.media$thumbnail ? e.media$thumbnail.url : (im ? im[1] : ''),
+                    hasVideo: /contentid=|<iframe|<video|<source|\.(mp4|webm|mkv)/i.test(body) };
+            });
+            try { delete window[cb]; } catch (_) { window[cb] = undefined; } sc.remove(); renderBloggerPosts();
+        };
+        sc.onerror = () => { sc.remove(); box.innerHTML = '<p class="help-text" style="color:#ef4444;">পোস্ট লোড হয়নি। ব্লগের লিংক ঠিক আছে কিনা দেখুন।</p>'; };
+        sc.src = url + '/feeds/posts/default?alt=json-in-script&max-results=150&callback=' + cb;
+        document.head.appendChild(sc);
+    };
+    window.saveBloggerLink = (id) => {
+        const url = document.getElementById('bl-url-' + id).value.trim();
+        if (!url) { remove(ref(db, 'blogger_links/' + id)).then(() => alert('লিংক মুছে ফেলা হয়েছে')); return; }
+        const obj = { url: url, type: document.getElementById('bl-type-' + id).value };
+        const adsV = document.getElementById('bl-ads-' + id).value.trim();
+        if (adsV !== '') obj.ads = Math.max(0, Math.min(100, parseInt(adsV, 10) || 0));
+        set(ref(db, 'blogger_links/' + id), obj).then(() => alert('সেভ হয়েছে!'));
+    };
+    // OnClick (নতুন এড নেটওয়ার্ক) — সেভ ও ডিলিট
+    window.saveOnclick = () => {
+        const v = document.getElementById('onclickId').value.trim();
+        if(!v) { alert('Spot ID দিন'); return; }
+        update(ref(db, 'settings'), { onclick_id: v }).then(()=>alert('OnClick ID Saved!'));
+    }
+    window.deleteOnclick = () => {
+        if(!confirm('OnClick ডিলিট করবেন?')) return;
+        update(ref(db, 'settings'), { onclick_id: null }).then(()=>{
+            document.getElementById('onclickId').value = '';
+            alert('OnClick ডিলিট হয়েছে');
+        });
+    }
+    window.saveAdexium = () => {
+        const v = document.getElementById('adexiumId').value.trim();
+        if(!v) { alert('Placement ID (WID) দিন'); return; }
+        update(ref(db, 'settings'), { adexium_wid: v }).then(()=>alert('Adexium ID Saved!'));
+    }
+    window.deleteAdexium = () => {
+        if(!confirm('Adexium ডিলিট করবেন?')) return;
+        update(ref(db, 'settings'), { adexium_wid: null }).then(()=>{
+            document.getElementById('adexiumId').value = '';
+            alert('Adexium ডিলিট হয়েছে');
+        });
+    }
+    window.saveGiga = () => {
+        const v = document.getElementById('gigaId').value.trim();
+        if(!v) { alert('GigaPub ID দিন'); return; }
+        update(ref(db, 'settings'), { giga_id: v }).then(()=>alert('GigaPub ID Saved!'));
+    }
+    window.deleteGiga = () => {
+        if(!confirm('GigaPub ডিলিট করবেন?')) return;
+        update(ref(db, 'settings'), { giga_id: null }).then(()=>{
+            document.getElementById('gigaId').value = '';
+            alert('GigaPub ডিলিট হয়েছে');
+        });
+    }
+    window.addAdsgramId = () => { const v=document.getElementById('adsgramId').value; if(v) push(ref(db, 'ads_config/interstitial_ids'), v); }
+    onValue(ref(db, 'ads_config/interstitial_ids'), s=>{
+        const d=document.getElementById('adsgramList'); d.innerHTML='';
+        if(s.val()) Object.entries(s.val()).forEach(([k,v])=>d.innerHTML+=`<div class="list-item"><span>${v}</span><button class="del-btn" onclick="del('ads_config/interstitial_ids/${k}')">X</button></div>`);
+    });
+    window.addBanner = () => { const v=document.getElementById('bannerCode').value; if(v) push(ref(db, 'ads_config/banners'), v); }
+    onValue(ref(db, 'ads_config/banners'), s=>{
+        const d=document.getElementById('bannerList'); d.innerHTML='';
+        if(s.val()) Object.entries(s.val()).forEach(([k,v])=>d.innerHTML+=`<div class="list-item"><small>${v.substring(0,20)}...</small><button class="del-btn" onclick="del('ads_config/banners/${k}')">X</button></div>`);
+    });
+
+    // SETTINGS
+    window.saveSettings=()=>{
+        update(ref(db,'settings'),{
+            ads_limit:parseInt(document.getElementById('sLimit').value)||20,
+            bot_app_link:document.getElementById('sBot').value,
+            site_name:document.getElementById('sSiteName').value,
+            home_design: document.getElementById('sHomeDesign').value,
+            required_shares: (document.getElementById('sRequiredShares').value === '' ? 3 : parseInt(document.getElementById('sRequiredShares').value))
+        }).then(()=>alert('Settings Saved'));
+    }
+    onValue(ref(db,'settings'),s=>{
+        if(s.val()){
+            document.getElementById('sLimit').value=s.val().ads_limit||20;
+            document.getElementById('sBot').value=s.val().bot_app_link||'';
+            document.getElementById('monetagId').value=s.val().monetag_id||'';
+            document.getElementById('onclickId').value=s.val().onclick_id||'';
+            document.getElementById('bloggerUrl').value=s.val().blogger_url||'';
+            document.getElementById('bloggerEnabled').value=(s.val().blogger_enabled===false)?'false':'true';
+            document.getElementById('bloggerAds').value=(s.val().blogger_ad_watches===undefined||s.val().blogger_ad_watches===null)?1:s.val().blogger_ad_watches;
+            document.getElementById('adexiumId').value=s.val().adexium_wid||'';
+            document.getElementById('gigaId').value=s.val().giga_id||'';
+            document.getElementById('sSiteName').value=s.val().site_name||'Viral Link Video';
+            document.getElementById('sHomeDesign').value = s.val().home_design || 'default';
+            document.getElementById('sRequiredShares').value = (s.val().required_shares===undefined ? 3 : s.val().required_shares);
+            document.getElementById('adTimings').value=s.val().ad_timings||'';
+            document.getElementById('autoAdIdleSec').value = s.val().auto_ad_idle_seconds || '';
+            document.getElementById('unlockAdGapSec').value = s.val().unlock_ad_gap_seconds || '';
+            setJoinChEnabled(s.val().join_channels_enabled !== false, false);
+        }
+    });
+
+    window.saveAdTimings = () => {
+        const val = document.getElementById('adTimings').value.trim();
+        update(ref(db, 'settings'), { ad_timings: val }).then(() => alert('Ad Timings Saved!'));
+    }
+    window.saveUnlockAdGap = () => {
+        let v = parseInt(document.getElementById('unlockAdGapSec').value);
+        if(isNaN(v) || v < 0) v = 0;
+        document.getElementById('unlockAdGapSec').value = v;
+        update(ref(db, 'settings'), { unlock_ad_gap_seconds: v }).then(()=>alert('Gap Time Saved!'));
+    }
+
+    // OTHERS
+    window.addCategory=()=>{ const n=document.getElementById('cName').value.trim(); if(!n){ alert('ক্যাটাগরির নাম দিন'); return; } const i='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5); push(ref(db,'filters'),{id:i,name:n}).then(()=>alert('ক্যাটাগরি সেভ হয়েছে!')); document.getElementById('cName').value=''; }
+    onValue(ref(db,'filters'),s=>{
+        const d=document.getElementById('catList'), sel=document.getElementById('vCat'); d.innerHTML=''; sel.innerHTML='<option value="all">ক্যাটাগরি ছাড়া (শুধু All-এ থাকবে)</option>';
+        if(s.val()) Object.entries(s.val()).forEach(([k,v])=>{
+            d.innerHTML+=`
+                <div class="list-item" style="flex-direction:column; align-items:stretch;">
+                    <div style="display:flex; align-items:center;">
+                        <span style="flex:1;">${escAttr(v.name)}</span>
+                        <button class="del-btn" style="background:#3b82f6; margin-right:6px;" onclick="toggleEditCat('${k}')"><i class="fas fa-pen"></i></button>
+                        <button class="del-btn" onclick="del('filters/${k}')">X</button>
+                    </div>
+                    <div id="catedit_${k}" style="display:none; margin-top:10px; border-top:1px solid #262c50; padding-top:10px;">
+                        <label class="help-text">নাম</label>
+                        <input type="text" id="catname_${k}" value="${escAttr(v.name)}">
+                        <button class="action-btn" style="padding:8px;" onclick="saveEditCat('${k}')">আপডেট করুন</button>
+                    </div>
+                </div>`;
+            sel.innerHTML+=`<option value="${escAttr(v.id)}">${escAttr(v.name)}</option>`;
+        });
+    });
+    window.deleteAllVideos = () => {
+        if(!confirm('⚠️ সব ভিডিও ডিলিট করবেন?\n\nএকবার মুছলে আর ফেরত পাওয়া যাবে না।')) return;
+        if(!confirm('🛑 আবার নিশ্চিত করুন!\n\nসত্যিই সব ভিডিও চিরতরে ডিলিট করতে চান? এই কাজ আর undo করা যাবে না।\n\nঠিক থাকলে OK চাপুন।')) return;
+        remove(ref(db,'videos'))
+            .then(()=>alert('সব ভিডিও ডিলিট হয়ে গেছে।'))
+            .catch(e=>alert('ডিলিট করা যায়নি: '+e.message));
+    };
+    window.deleteAllCategories = () => { if(confirm('সব ক্যাটাগরি মুছে ফেলবেন? (ভিডিও মুছবে না, শুধু ক্যাটাগরির নামগুলো যাবে)')) remove(ref(db,'filters')).then(()=>alert('সব ক্যাটাগরি মুছে গেছে। এখন ইউজার পেজে শুধু All Videos থাকবে।')); }
+    window.toggleEditCat = (k) => {
+        const el = document.getElementById('catedit_'+k);
+        if(el) el.style.display = (el.style.display === 'none' || !el.style.display) ? 'block' : 'none';
+    }
+    window.saveEditCat = (k) => {
+        const name = document.getElementById('catname_'+k).value.trim();
+        if(!name) { alert('নাম দিন'); return; }
+        update(ref(db, 'filters/'+k), { name }).then(()=>alert('ক্যাটাগরি আপডেট হয়েছে!'));
+    }
+
+    // SORT TABS (উপরের ট্যাব - unlimited)
+    const sortTypeLabel = { trending: 'ভিউ অনুযায়ী', new: 'নতুন আপলোড আগে' };
+    window.addSortTab = () => {
+        const label = document.getElementById('stLabel').value.trim();
+        const type = document.getElementById('stType').value;
+        if(!label) { alert('ট্যাবের নাম লিখুন'); return; }
+        push(ref(db, 'sort_tabs'), { label, type });
+        document.getElementById('stLabel').value = '';
+    }
+    onValue(ref(db, 'sort_tabs'), s => {
+        const d = document.getElementById('sortTabList'); if(!d) return; d.innerHTML = '';
+        if(s.val()) Object.entries(s.val()).forEach(([k,v]) => {
+            d.innerHTML += `
+                <div class="list-item" style="flex-direction:column; align-items:stretch;">
+                    <div style="display:flex; align-items:center;">
+                        <span style="flex:1;">${v.label} <small style="color:#888;">(${sortTypeLabel[v.type]||v.type})</small></span>
+                        <button class="del-btn" style="background:#3b82f6; margin-right:6px;" onclick="toggleEditSortTab('${k}')"><i class="fas fa-pen"></i></button>
+                        <button class="del-btn" onclick="del('sort_tabs/${k}')">X</button>
+                    </div>
+                    <div id="stedit_${k}" style="display:none; margin-top:10px; border-top:1px solid #262c50; padding-top:10px;">
+                        <label class="help-text">নাম</label>
+                        <input type="text" id="stlabel_${k}" value="${escAttr(v.label)}">
+                        <label class="help-text">সাজানোর নিয়ম</label>
+                        <select id="sttype_${k}">
+                            <option value="trending" ${v.type==='trending'?'selected':''}>ভিউ অনুযায়ী (বেশি ভিউ আগে)</option>
+                            <option value="new" ${v.type==='new'?'selected':''}>নতুন আপলোড আগে</option>
+                        </select>
+                        <button class="action-btn" style="padding:8px;" onclick="saveEditSortTab('${k}')">আপডেট করুন</button>
+                    </div>
+                </div>`;
+        });
+    });
+    window.toggleEditSortTab = (k) => {
+        const el = document.getElementById('stedit_'+k);
+        if(el) el.style.display = (el.style.display === 'none' || !el.style.display) ? 'block' : 'none';
+    }
+    window.saveEditSortTab = (k) => {
+        const label = document.getElementById('stlabel_'+k).value.trim();
+        const type = document.getElementById('sttype_'+k).value;
+        if(!label) { alert('নাম দিন'); return; }
+        update(ref(db, 'sort_tabs/'+k), { label, type }).then(()=>alert('ট্যাব আপডেট হয়েছে!'));
+    }
+
+    // JOIN CHANNEL/GROUP (unlimited)
+    window.setJoinChEnabled = (on, save=true) => {
+        document.getElementById('jcOn').classList.toggle('selected', on);
+        document.getElementById('jcOff').classList.toggle('selected', !on);
+        if(save) update(ref(db,'settings'), { join_channels_enabled: on }).then(()=>alert(on ? 'চ্যানেল জয়েন পেজ চালু করা হলো' : 'চ্যানেল জয়েন পেজ বন্ধ করা হলো'));
+    }
+    window.addJoinChannel = () => {
+        const label = document.getElementById('jcLabel').value.trim();
+        const link = document.getElementById('jcLink').value.trim();
+        if(!label || !link) { alert('নাম এবং লিংক দুটোই দিন'); return; }
+        push(ref(db, 'join_channels'), { label, link });
+        document.getElementById('jcLabel').value = ''; document.getElementById('jcLink').value = '';
+    }
+    onValue(ref(db, 'join_channels'), s => {
+        const d = document.getElementById('joinChList'); if(!d) return; d.innerHTML = '';
+        if(s.val()) Object.entries(s.val()).forEach(([k,v]) => {
+            d.innerHTML += `
+                <div class="list-item" style="flex-direction:column; align-items:stretch;">
+                    <div style="display:flex; align-items:center;">
+                        <span style="flex:1;">${v.label}</span>
+                        <button class="del-btn" style="background:#3b82f6; margin-right:6px;" onclick="toggleEditJoinCh('${k}')"><i class="fas fa-pen"></i></button>
+                        <button class="del-btn" onclick="del('join_channels/${k}')">X</button>
+                    </div>
+                    <div id="jcedit_${k}" style="display:none; margin-top:10px; border-top:1px solid #262c50; padding-top:10px;">
+                        <label class="help-text">নাম</label>
+                        <input type="text" id="jclabel_${k}" value="${escAttr(v.label)}">
+                        <label class="help-text">জয়েন লিংক</label>
+                        <input type="text" id="jclink_${k}" value="${escAttr(v.link)}">
+                        <button class="action-btn" style="padding:8px;" onclick="saveEditJoinCh('${k}')">আপডেট করুন</button>
+                    </div>
+                </div>`;
+        });
+    });
+    window.toggleEditJoinCh = (k) => {
+        const el = document.getElementById('jcedit_'+k);
+        if(el) el.style.display = (el.style.display === 'none' || !el.style.display) ? 'block' : 'none';
+    }
+    window.saveEditJoinCh = (k) => {
+        const label = document.getElementById('jclabel_'+k).value.trim();
+        const link = document.getElementById('jclink_'+k).value.trim();
+        if(!label || !link) { alert('নাম এবং লিংক দুটোই দিন'); return; }
+        update(ref(db, 'join_channels/'+k), { label, link }).then(()=>alert('আপডেট হয়েছে!'));
+    }
+
+    // SPLASH SCREEN — ব্যাকগ্রাউন্ড (৩ মোড: default / gradient / image)
+    window.setSplashBgMode = (mode, save=true) => {
+        document.getElementById('bgModeDefault').classList.toggle('selected', mode==='default');
+        document.getElementById('bgModeGradient').classList.toggle('selected', mode==='gradient');
+        document.getElementById('bgModeImage').classList.toggle('selected', mode==='image');
+        document.getElementById('bgPanelDefault').classList.toggle('hidden', mode!=='default');
+        document.getElementById('bgPanelGradient').classList.toggle('hidden', mode!=='gradient');
+        document.getElementById('bgPanelImage').classList.toggle('hidden', mode!=='image');
+        if(save) update(ref(db,'settings'), { splash_bg_mode: mode }).then(()=>alert('ব্যাকগ্রাউন্ড মোড বদলানো হলো'));
+    }
+    window.saveSplashBg = () => {
+        const splash_bg1 = document.getElementById('splashBg1').value;
+        const splash_bg2 = document.getElementById('splashBg2').value;
+        update(ref(db,'settings'), { splash_bg1, splash_bg2 }).then(()=>alert('ব্যাকগ্রাউন্ড সেভ হয়েছে!'));
+    }
+    window.resetSplashBg = () => {
+        document.getElementById('splashBg1').value = '#1c1440';
+        document.getElementById('splashBg2').value = '#0b0e23';
+        update(ref(db,'settings'), { splash_bg1: null, splash_bg2: null }).then(()=>alert('ডিফল্ট রং ফিরিয়ে আনা হয়েছে!'));
+    }
+    window.saveBgImage = () => {
+        const url = document.getElementById('bgImageUrl').value.trim();
+        if(!url) { alert('ছবির লিংক দিন'); return; }
+        update(ref(db,'settings'), { splash_bg_image: url }).then(()=>alert('ব্যাকগ্রাউন্ড ছবি সেভ হয়েছে!'));
+    }
+    window.addBgColor = () => {
+        const color = document.getElementById('bgColorPick').value;
+        push(ref(db, 'splash_bg_colors'), { color });
+    }
+    onValue(ref(db, 'splash_bg_colors'), s => {
+        const d = document.getElementById('bgColorList'); if(!d) return; d.innerHTML = '';
+        if(s.val()) Object.entries(s.val()).forEach(([k,v]) => {
+            d.innerHTML += `<div class="list-item"><div style="width:26px;height:26px;border-radius:6px;background:${v.color};margin-right:8px;flex-shrink:0;"></div><span style="flex:1;">${v.color}</span><button class="del-btn" onclick="del('splash_bg_colors/${k}')">X</button></div>`;
+        });
+    });
+    onValue(ref(db,'settings'), s=>{
+        if(s.val()){
+            if(s.val().splash_bg1) document.getElementById('splashBg1').value = s.val().splash_bg1;
+            if(s.val().splash_bg2) document.getElementById('splashBg2').value = s.val().splash_bg2;
+            if(s.val().splash_bg_image) document.getElementById('bgImageUrl').value = s.val().splash_bg_image;
+            setSplashBgMode(s.val().splash_bg_mode || 'default', false);
+        }
+    });
+
+    // SPLASH SCREEN — কার্ড (unlimited, empty = default cards on user panel)
+    // ভিডিও থাম্বনেইল — গ্যালারি থেকে বেছে নিলে ১৬:৯ মাপে কেটে ছোট করে সরাসরি ডাটাবেসে সেভ হবে
+    window.pickThumb = (inputId) => {
+        const fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'image/*';
+        fi.onchange = () => {
+            const f = fi.files && fi.files[0]; if(!f) return;
+            const url = URL.createObjectURL(f); const img = new Image();
+            img.onload = () => {
+                const W = 400, H = 225;
+                const sc = Math.max(W / img.width, H / img.height);
+                const sw = W / sc, sh = H / sc;
+                const sx = (img.width - sw) / 2, sy = (img.height - sh) / 2;
+                const c = document.createElement('canvas'); c.width = W; c.height = H;
+                c.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
+                const d = c.toDataURL('image/jpeg', 0.65); URL.revokeObjectURL(url);
+                document.getElementById(inputId).value = d;
+                const pv = document.getElementById(inputId + '_pv'); if(pv){ pv.src = d; pv.style.display = 'block'; }
+            };
+            img.onerror = () => alert('ছবিটা পড়া যায়নি, অন্য ছবি বেছে নিন');
+            img.src = url;
+        };
+        fi.click();
+    };
+    window.pickCardImage = (inputId) => {
+        const fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'image/*';
+        fi.onchange = () => {
+            const f = fi.files && fi.files[0]; if(!f) return;
+            const url = URL.createObjectURL(f); const img = new Image();
+            img.onload = () => {
+                const sc = Math.min(1, 360 / Math.max(img.width, img.height));
+                const c = document.createElement('canvas'); c.width = Math.round(img.width*sc); c.height = Math.round(img.height*sc);
+                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                const d = c.toDataURL('image/jpeg', 0.6); URL.revokeObjectURL(url);
+                document.getElementById(inputId).value = d;
+                const pv = document.getElementById(inputId + '_pv'); if(pv){ pv.src = d; pv.style.display = 'block'; }
+                alert('ছবি বসেছে (' + Math.round(d.length/1024) + ' KB)। এবার Add Card / আপডেট করুন চাপুন।');
+            };
+            img.onerror = () => alert('ছবিটা পড়া যায়নি, অন্য ছবি বেছে নিন');
+            img.src = url;
+        };
+        fi.click();
+    };
+    window.addSplashCard = () => {
+        const label = document.getElementById('scLabel').value.trim();
+        const sub = document.getElementById('scSub').value.trim();
+        const icon = document.getElementById('scIcon').value.trim() || '✨';
+        const image = document.getElementById('scImage').value.trim();
+        const color1 = document.getElementById('scColor1').value;
+        const color2 = document.getElementById('scColor2').value;
+        if(!label) { alert('কার্ডের নাম দিন'); return; }
+        push(ref(db, 'splash_cards'), { label, sub, icon, image, color1, color2 });
+        document.getElementById('scLabel').value = ''; document.getElementById('scSub').value = ''; document.getElementById('scIcon').value = ''; document.getElementById('scImage').value = '';
+        const pv = document.getElementById('scImage_pv'); if(pv){ pv.style.display='none'; pv.removeAttribute('src'); }
+    }
+    onValue(ref(db, 'splash_cards'), s => {
+        const d = document.getElementById('splashCardList'); if(!d) return; d.innerHTML = '';
+        if(s.val()) Object.entries(s.val()).forEach(([k,v]) => {
+            const preview = v.image ? `<img src="${v.image}" style="width:26px;height:26px;border-radius:6px;object-fit:cover;margin-right:8px;flex-shrink:0;">` : `<div style="width:26px;height:26px;border-radius:6px;background:linear-gradient(135deg,${v.color1},${v.color2});margin-right:8px;flex-shrink:0;"></div>`;
+            const isIconUrl = v.icon && /^https?:\/\//i.test(v.icon);
+            const iconDisplay = isIconUrl ? `<img src="${v.icon}" style="width:18px;height:18px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:4px;">` : (v.icon||'');
+            d.innerHTML += `
+                <div class="list-item" style="flex-direction:column; align-items:stretch;">
+                    <div style="display:flex; align-items:center;">
+                        ${preview}
+                        <span style="flex:1;">${iconDisplay} ${escAttr(v.label)}</span>
+                        <button class="del-btn" style="background:#3b82f6; margin-right:6px;" onclick="toggleEditSplashCard('${k}')"><i class="fas fa-pen"></i></button>
+                        <button class="del-btn" onclick="del('splash_cards/${k}')">X</button>
+                    </div>
+                    <div id="scedit_${k}" style="display:none; margin-top:10px; border-top:1px solid #262c50; padding-top:10px;">
+                        <label class="help-text">নাম</label>
+                        <input type="text" id="sclabel_${k}" value="${escAttr(v.label)}">
+                        <label class="help-text">ব্যাজ টেক্সট</label>
+                        <input type="text" id="scsub_${k}" value="${escAttr(v.sub||'')}">
+                        <label class="help-text">ইমোজি অথবা PNG ছবির লিংক</label>
+                        <input type="text" id="scicon_${k}" value="${escAttr(v.icon||'')}">
+                        <label class="help-text">ব্যাকগ্রাউন্ড ছবি (ঐচ্ছিক — ফাঁকা রাখলে গ্র্যাডিয়েন্ট রং দেখাবে)</label>
+                        <button type="button" class="action-btn" style="padding:8px; margin-bottom:8px; background:#374151;" onclick="pickCardImage('scimage_${k}')">📷 গ্যালারি থেকে ছবি বেছে নিন</button>
+                        <input type="text" id="scimage_${k}" value="${escAttr(v.image||'')}">
+                        <div style="display:flex; gap:10px; margin:8px 0;">
+                            <input type="color" id="sccolor1_${k}" value="${v.color1}" style="flex:1; height:42px;">
+                            <input type="color" id="sccolor2_${k}" value="${v.color2}" style="flex:1; height:42px;">
+                        </div>
+                        <button class="action-btn" style="padding:8px;" onclick="saveEditSplashCard('${k}')">আপডেট করুন</button>
+                    </div>
+                </div>`;
+        });
+    });
+    window.toggleEditSplashCard = (k) => {
+        const el = document.getElementById('scedit_'+k);
+        if(el) el.style.display = (el.style.display === 'none' || !el.style.display) ? 'block' : 'none';
+    }
+    window.saveEditSplashCard = (k) => {
+        const label = document.getElementById('sclabel_'+k).value.trim();
+        const sub = document.getElementById('scsub_'+k).value.trim();
+        const icon = document.getElementById('scicon_'+k).value.trim();
+        const image = document.getElementById('scimage_'+k).value.trim();
+        const color1 = document.getElementById('sccolor1_'+k).value;
+        const color2 = document.getElementById('sccolor2_'+k).value;
+        if(!label) { alert('নাম দিন'); return; }
+        update(ref(db, 'splash_cards/'+k), { label, sub, icon, image, color1, color2 }).then(()=>alert('আপডেট হয়েছে!'));
+    }
+
+    window.addLink=()=>{ const t=document.getElementById('lTitle').value,u=document.getElementById('lUrl').value; if(t&&u) push(ref(db,'links'),{title:t,url:u}); }
+    onValue(ref(db,'links'),s=>{ const d=document.getElementById('linkList'); d.innerHTML=''; if(s.val()) Object.entries(s.val()).forEach(([k,v])=>d.innerHTML+=`<div class="list-item"><span>${v.title}</span><button class="del-btn" onclick="del('links/${k}')">X</button></div>`); });
+</script>
+</body>
+</html>
